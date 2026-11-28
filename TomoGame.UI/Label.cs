@@ -139,11 +139,24 @@ public class Label : Node
         // map the text onto the node's rect, so resizing the node scales the text with it
         Rect worldRect = WorldRect;
         Vector2 renderScale = worldRect.Size / textPixels;
+        Vector2 origin = worldRect.Min;
+
+        // a font pixel that covers a fractional number of screen pixels is drawn 5 wide here and 6 there, so
+        // strokes come out uneven and a letter changes shape depending where in the line it falls. Snap the
+        // scale, and the line's start, to whole screen pixels so every font pixel is the same size.
+        float drawScale = GameBase.Instance?.SceneRoot?.DrawScale ?? 0f;
+        if (drawScale > 0f)
+        {
+            float snapped = MathF.Max(1f, MathF.Round(renderScale.Y * drawScale)) / drawScale;
+            renderScale = new Vector2(snapped, snapped);
+            origin = new Vector2(MathF.Round(origin.X * drawScale) / drawScale,
+                                 MathF.Round(origin.Y * drawScale) / drawScale);
+        }
 
         for (int i = 0; i < _text.Length; i++)
         {
             Rectangle glyphRect = _font.GetGlyphRect(_text[i]);
-            Vector2 position = worldRect.Min + new Vector2(i * _font.CellWidth * renderScale.X, 0f);
+            Vector2 position = origin + new Vector2(i * _font.CellWidth * renderScale.X, 0f);
 
             spriteBatch.Draw(_font.Texture, position, glyphRect, Color, 0f, Vector2.Zero, renderScale,
                 SpriteEffects.None, 0f);

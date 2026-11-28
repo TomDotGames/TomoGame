@@ -17,7 +17,8 @@ public class NodePointable : Pointable
 
     public override bool IsPointInside(Vector2 point)
     {
-        return IsInActiveScene() && _node.WorldRect.Contains(point);
+        // a hidden node can't be clicked, and doesn't block the pointer from whatever is showing underneath it
+        return IsInActiveScene() && _node.IsVisibleInHierarchy && _node.WorldRect.Contains(point);
     }
 
     /// <summary>A scene that is not showing is kept alive, and its pointables stay registered, so without this

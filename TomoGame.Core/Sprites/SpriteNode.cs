@@ -17,7 +17,7 @@ public class SpriteNode : Node
     /// <summary>When true, the sprite is rendered flipped horizontally.</summary>
     public bool FlipX { get; set; }
 
-    public float Alpha { get; set; } = 1f; 
+    public float Alpha { get; set; } = 1f;
 
     /// <summary>The sprite being drawn. Setting it resizes the node to suit, as loading one by name does.</summary>
     public Sprite? Sprite
@@ -92,7 +92,7 @@ public class SpriteNode : Node
     protected override void OnDraw(SpriteBatch spriteBatch)
     {
         base.OnDraw(spriteBatch);
-
+        
         // having no sprite is legitimate: the parameterless ctor and a <Sprite> with no src both leave it unset
         if (_sprite == null)
             return;

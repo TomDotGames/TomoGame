@@ -16,6 +16,23 @@ public partial class Node
 
     /// <summary>The children of this node.</summary>
     public IReadOnlyCollection<Node> Children => _children;
+    
+    /// <summary>Whether this node, and everything under it, is drawn.</summary>
+    public bool Visible { get; set; } = true;
+
+    /// <summary>True only if this node and every node above it are visible, so it is actually being drawn.</summary>
+    public bool IsVisibleInHierarchy
+    {
+        get
+        {
+            for (Node? node = this; node != null; node = node.Parent)
+            {
+                if (!node.Visible)
+                    return false;
+            }
+            return true;
+        }
+    }
 
     /// <summary>The node at the top of this node's tree, which for a node in a live scene is its
     /// <see cref="SceneRootNode"/>.</summary>
@@ -131,6 +148,9 @@ public partial class Node
         if (!_initialized)
             return;
 
+        if (!Visible)
+            return;
+
         float zOrder = inheritedZOrder + ZOrder;
 
         // the index is the tie-break that keeps equal orders in graph order, and makes the sort total so it
@@ -147,6 +167,9 @@ public partial class Node
     /// in order.</summary>
     internal void DrawSelf(SpriteBatch spriteBatch)
     {
+        if (!Visible)
+            return;
+        
         OnDraw(spriteBatch);
     }
 
