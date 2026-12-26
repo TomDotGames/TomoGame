@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using TomoGame.Core.Coroutines;
+using TomoGame.Core.Data;
 using TomoGame.Core.Input;
 using TomoGame.Core.SceneGraph;
 using TomoGame.Core.Resources;
@@ -59,6 +60,15 @@ public class GameBase : Game
                  $"-> {_graphicsDeviceManager.PreferredBackBufferWidth}x{_graphicsDeviceManager.PreferredBackBufferHeight}");
 
         base.Initialize();
+    }
+
+    /// <summary>Loads the game's data tables. Runs before the game's own LoadContent, and before any scene exists,
+    /// so data is there for everything built after it.</summary>
+    protected override void LoadContent()
+    {
+        JsonDataRegistry.LoadAll();
+
+        base.LoadContent();
     }
 
     /// <summary>The display's scale, held back so the scaled window still fits on the display. Scaling a
