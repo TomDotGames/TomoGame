@@ -22,50 +22,18 @@ public static class LayoutNodeRegistry
     {
         if (_initialized) return;
 
-        // make sure all referenced assemblies are loaded
-        string coreName = typeof(Node).Assembly.GetName().Name!; // "TomoGame.Core"
-
-        // scans every assembly next to the game, not just ones named "TomoGame*", so a game's own
-        // [LayoutNode] types (defined in its own assembly, not a TomoGame library) are picked up too
-        foreach (string dll in Directory.GetFiles(AppContext.BaseDirectory, "*.dll"))
+        foreach ((Type type, LayoutNodeAttribute attribute) in AssemblyScan.TypesWith<LayoutNodeAttribute>())
         {
-            Assembly assembly;
-            try
-            {
-                assembly = Assembly.LoadFrom(dll);
-            }
-            catch (Exception ex) when (ex is BadImageFormatException or FileLoadException)
-            {
-                continue;
-            }
-
-            bool relevant = assembly.GetName().Name == coreName
-                            || assembly.GetReferencedAssemblies().Any(r => r.Name == coreName);
-            if (relevant)
-            {
-                RegisterAssembly(assembly);
-            }
+            _nodeCreators[attribute.Name] = (parent) =>
+                (Node)Activator.CreateInstance(
+                    type,
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                    binder: null,
+                    args: new object?[] { parent },
+                    culture: null)!;
         }
-        
+
         _initialized = true;
-    }
-    
-    private static void RegisterAssembly(Assembly assembly)
-    {
-        foreach (Type type in assembly.GetTypes())
-        {
-            LayoutNodeAttribute? attribute = type.GetCustomAttribute<LayoutNodeAttribute>();
-            if (attribute != null)
-            {
-                _nodeCreators[attribute.Name] = (parent) =>
-                    (Node)Activator.CreateInstance(
-                        type,
-                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
-                        binder: null,
-                        args: new object?[] { parent },
-                        culture: null)!;
-            }
-        }
     }
 
     public static Node? CreateNode(XElement element, Node parent)
