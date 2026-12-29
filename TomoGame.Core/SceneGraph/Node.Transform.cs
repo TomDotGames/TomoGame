@@ -174,6 +174,8 @@ public partial class Node
         {
             child.MarkWorldTransformDirty();
         }
+
+		OnTransformChanged();
     }
 
     private void RecomputeWorldTransform()
@@ -181,4 +183,8 @@ public partial class Node
         _worldTransform = Parent != null ? _localTransform.AppliedTo(Parent.WorldTransform) : _localTransform;
         _worldTransformIsDirty = false;
     }
+
+	protected virtual void OnTransformChanged()
+	{
+	}
 }

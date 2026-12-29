@@ -8,13 +8,17 @@ namespace TomoGame.Core.SceneGraph;
 /// <see cref="Node.FindNode"/>.</summary>
 public class LayoutNode : Node
 {
+	public LayoutNode(Node parent) : base(parent)
+	{
+	}
+
     public LayoutNode(string layoutFilePath, Node parent) : base(parent)
     {
         LocalSize = parent.LocalSize;
         LoadLayout(layoutFilePath);
     }
 
-    private void LoadLayout(string layoutFilePath)
+    public void LoadLayout(string layoutFilePath)
     {
         XDocument xmlDoc = XDocument.Load($"Content/{layoutFilePath}");
         XElement? root = xmlDoc.Root;
