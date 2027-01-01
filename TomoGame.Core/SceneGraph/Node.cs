@@ -120,6 +120,8 @@ public partial class Node
         {
             _children[i].Initialize();
         }
+
+        OnStart();
     }
 
     internal void Update(GameTime gameTime)
@@ -175,6 +177,10 @@ public partial class Node
 
     /// <summary>Called once when the node is initialized. Override to set up node state.</summary>
     protected virtual void OnInitialize() { }
+
+    /// <summary>Called once, after this node and everything under it has initialized; children start before
+    /// their parents. Override for setup that depends on the nodes below being ready.</summary>
+    protected virtual void OnStart() { }
 
     /// <summary>Called every game tick. Override to implement update logic.</summary>
     protected virtual void OnUpdate(GameTime gameTime) { }
